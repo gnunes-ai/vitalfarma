@@ -85,7 +85,7 @@ npm run copia -- restaurar dados/copias/ARQUIVO.db  volta a cópia, com o site d
 
 ## Demonstração na Vercel
 - `vercel.json` chama `scripts/vercel.mjs`, que monta a publicação. Páginas e dados saem de `src/vercel.mjs`; imagens, estilos e fontes saem direto da rede da Vercel.
-- **Os pedidos não ficam guardados.** O banco fica na memória, nasce com pedidos de exemplo e recomeça quando a Vercel desliga ou troca a máquina. Com muita gente ao mesmo tempo, ela pode abrir duas máquinas, e uma não vê os pedidos da outra. Por isso `PROPOSTA=nao` é recusado ali.
+- **Os pedidos não ficam guardados.** O banco fica na memória, nasce com pedidos de exemplo e recomeça quando a Vercel desliga ou troca a máquina. A Vercel abre várias máquinas mesmo com pouca gente, e uma não vê os pedidos nem os logins da outra (medido em 29/12/2026: o pedido foi achado em 1 de 53 consultas). Ali só a navegação da loja é confiável, até existir um banco externo. Por isso `PROPOSTA=nao` é recusado ali.
 - Variáveis do projeto: `SENHA_DONO`, `SENHA_EQUIPE`, `SENHA_FARMACEUTICO` e `SENHA_ENTREGADOR` (12 caracteres ou mais). Sem elas, a loja abre e o painel fica trancado. `MOSTRAR_SENHA=sim` põe as contas na tela de entrada para qualquer pessoa com o link.
 - A finalização avisa que o pedido não chega à farmácia, e o Google não indexa.
 
