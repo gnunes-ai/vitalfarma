@@ -9,6 +9,14 @@ const formato = (sal, h) => `scrypt$${CUSTO.N}$${CUSTO.r}$${CUSTO.p}$${sal.toStr
 const resumir = (senha, sal, custo = CUSTO) => new Promise((ok, erro) => scrypt(senha.normalize('NFKC'), sal, 32, custo, (e, h) => (e ? erro(e) : ok(h))));
 const criarResumo = async (senha) => { const sal = randomBytes(16); return formato(sal, await resumir(senha, sal)); };
 const criarResumoJa = (senha) => { const sal = randomBytes(16); return formato(sal, scryptSync(senha.normalize('NFKC'), sal, 32, CUSTO)); };
+// Hospedagem de terceiros recebe só o resumo da senha, nunca a senha: "resumo." + o texto acima em base64url, sempre com o mesmo custo
+const DE_FORA = new RegExp(`^scrypt\\$${CUSTO.N}\\$${CUSTO.r}\\$${CUSTO.p}\\$[\\w-]{22}\\$[\\w-]{43}$`);
+export const resumoParaFora = (senha) => `resumo.${Buffer.from(criarResumoJa(senha)).toString('base64url')}`;
+function resumoInicial(senha) {
+  if (!senha.startsWith('resumo.')) return criarResumoJa(senha);
+  const r = Buffer.from(senha.slice(7), 'base64url').toString(); if (!DE_FORA.test(r)) throw new Error('O resumo de uma das senhas iniciais está incompleto. Gere de novo com scripts/resumos.mjs.');
+  return r;
+}
 async function confere(senha, guardado) {
   const [, N, r, p, sal, h] = guardado.split('$');
   const custo = { N: Number(N), r: Number(r), p: Number(p), maxmem: CUSTO.maxmem };
@@ -47,8 +55,8 @@ export function abrirContas(banco, iniciais = [], relogio = Date.now) {
     const ja = db.prepare('SELECT id, inicial, digital FROM contas WHERE usuario = ?').get(c.usuario), digital = chaveDe(`inicial:${c.senha}`);
     if (!ja && (c.papel === 'dono' ? !db.prepare("SELECT 1 FROM contas WHERE papel = 'dono'").get() : banco.ajuste(jaCriada(c), '') !== 'sim')) {
       if (c.papel !== 'dono') banco.ajustar(jaCriada(c), 'sim');
-      db.prepare('INSERT INTO contas (nome, usuario, senha, papel, inicial, digital, criada, crf) VALUES (?, ?, ?, ?, 1, ?, ?, ?)').run(c.nome, c.usuario, criarResumoJa(c.senha), c.papel, digital, relogio(), c.crf ?? '');
-    } else if (ja?.inicial === 1 && ja.digital !== digital) db.prepare('UPDATE contas SET senha = ?, digital = ? WHERE id = ?').run(criarResumoJa(c.senha), digital, ja.id);
+      db.prepare('INSERT INTO contas (nome, usuario, senha, papel, inicial, digital, criada, crf) VALUES (?, ?, ?, ?, 1, ?, ?, ?)').run(c.nome, c.usuario, resumoInicial(c.senha), c.papel, digital, relogio(), c.crf ?? '');
+    } else if (ja?.inicial === 1 && ja.digital !== digital) db.prepare('UPDATE contas SET senha = ?, digital = ? WHERE id = ?').run(resumoInicial(c.senha), digital, ja.id);
   }
   // Quem deu a habilitação, e quando: fica na conta e no registro
   for (const [c, tipo] of [['crf_por', "TEXT NOT NULL DEFAULT ''"], ['crf_em', 'INTEGER']]) if (!db.prepare('PRAGMA table_info(contas)').all().some((x) => x.name === c)) db.exec(`ALTER TABLE contas ADD COLUMN ${c} ${tipo}`);

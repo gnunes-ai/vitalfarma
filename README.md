@@ -91,7 +91,7 @@ npm run copia -- restaurar dados/copias/ARQUIVO.db  volta a cópia, com o site d
 - Na demonstração, os pedidos de exemplo (telefone 5190000…) são renovados quando uma máquina liga depois de 6 horas. Os outros pedidos ficam. Ao mudar para `PROPOSTA=nao`, use um banco novo.
 - Ligue o banco só ao ambiente Production, para uma prévia nunca mexer nos pedidos do endereço principal.
 - Painel aberto o dia inteiro mantém máquina e banco ligados e gasta a cota dos planos grátis. Para uso diário da farmácia, conte com planos pagos.
-- Variáveis do projeto: `SENHA_DONO`, `SENHA_EQUIPE`, `SENHA_FARMACEUTICO` e `SENHA_ENTREGADOR` (12 caracteres ou mais). Sem elas, a loja abre e o painel fica trancado. `MOSTRAR_SENHA=sim` põe as contas na tela de entrada para qualquer pessoa com o link.
+- Variáveis do projeto: `SENHA_DONO`, `SENHA_EQUIPE`, `SENHA_FARMACEUTICO` e `SENHA_ENTREGADOR` (12 caracteres ou mais). Envie só o resumo delas, nunca a senha: `node scripts/resumos.mjs .env.vercel saida.env` prepara o arquivo, e quem lê a saída não consegue entrar com ela. As senhas verdadeiras ficam em `.env.vercel`, fora do git. Sem elas, a loja abre e o painel fica trancado. `MOSTRAR_SENHA=sim` põe as contas na tela de entrada para qualquer pessoa com o link.
 - A finalização avisa que o pedido não chega à farmácia, e o Google não indexa.
 
 ## Antes de publicar para uso real
