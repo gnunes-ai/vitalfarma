@@ -88,6 +88,17 @@ function limitador(maximo, janelaMs) {
   return pode;
 }
 
+// A conta de tentativas precisa valer para todas as máquinas: fica no banco, sem guardar o endereço de ninguém às claras
+function limitadorNoBanco(db, nome, maximo, janelaMs) {
+  const id = (chave) => `${nome}:${sha(chave).toString('base64url')}`;
+  const pode = (chave) => {
+    const t = Date.now(); db.prepare('DELETE FROM limites WHERE fim < ?').run(t);
+    return db.prepare('INSERT INTO limites VALUES (?, 1, ?) ON CONFLICT (chave) DO UPDATE SET n = n + 1 RETURNING n').get(id(chave), t + janelaMs).n <= maximo;
+  };
+  pode.devolver = (chave) => { db.prepare('UPDATE limites SET n = n - 1 WHERE chave = ?').run(id(chave)); };
+  return pode;
+}
+
 export function criarApp({ banco, conf }) {
   const arquivos = carregarArquivos(conf);
   const catalogo = abrirCatalogo(banco, Date.now, { exigirDados: !conf.proposta });
@@ -100,12 +111,13 @@ export function criarApp({ banco, conf }) {
   const acesso = criarAcesso(banco);
   const blocos = criarBlocos(catalogo, paraSite);
   const ouvintes = new Map(); // canal -> respostas SSE abertas
-  const podeCriar = limitador(conf.limitePedidos ?? 8, 10 * 60_000);
-  const podeEntrar = limitador(10, 15 * 60_000);
-  const podeEntrarConta = limitador(20, 15 * 60_000);
+  const contar = (nome, maximo, janela) => (conf.limitesNoBanco ? limitadorNoBanco(banco.db, nome, maximo, janela) : limitador(maximo, janela));
+  const podeCriar = contar('criar', conf.limitePedidos ?? 8, 10 * 60_000);
+  const podeEntrar = contar('entrar', 10, 15 * 60_000);
+  const podeEntrarConta = contar('conta', 20, 15 * 60_000);
   const podeLer = limitador(600, 5 * 60_000);
-  const podeAbrir = limitador(5, 15 * 60_000);
-  const podeAbrirIp = limitador(20, 15 * 60_000); // rede de celular é dividida por muita gente: o limite por endereço é mais folgado
+  const podeAbrir = contar('abrir', 5, 15 * 60_000);
+  const podeAbrirIp = contar('abrir-ip', 20, 15 * 60_000); // rede de celular é dividida por muita gente: o limite por endereço é mais folgado
 
   const ipDe = (req) => (conf.proxyConfiavel && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
   const seguro = (req) => conf.proxyConfiavel && req.headers['x-forwarded-proto'] === 'https';
@@ -116,14 +128,17 @@ export function criarApp({ banco, conf }) {
   }
   const exigirConta = (req) => sessao(req) ?? recusar(401, 'Entre com seu usuário e sua senha.');
 
+  // Leva o aviso a quem está com a tela aberta nesta máquina. Na nuvem, ele só sai depois de gravado, e vai também para as outras
+  const entregar = (canal, dado) => { for (const res of ouvintes.get(canal) ?? []) res.write(`data: ${JSON.stringify(dado)}\n\n`); };
+  const emitir = (canal, dado) => { if (!conf.guardarAviso?.(canal, dado)) entregar(canal, dado); };
   function avisar(pedido) {
     for (const [canal, dado] of [['painel', { id: pedido.id }], [`c:${pedido.token}`, {}], [`e:${pedido.tokenEntrega}`, {}], ...(pedido.tipo === 'entrega' ? [['entregas', {}]] : [])]) {
-      for (const res of ouvintes.get(canal) ?? []) res.write(`data: ${JSON.stringify(dado)}\n\n`);
+      emitir(canal, dado);
     }
   }
-  const transmitir = (canal) => { for (const res of ouvintes.get(canal) ?? []) res.write('data: {}\n\n'); };
+  const transmitir = (canal) => emitir(canal, {});
   // Preço, produto, desconto ou aviso mudou: todas as páginas abertas do site se atualizam
-  const avisarLoja = () => { transmitir('loja'); for (const res of ouvintes.get('painel') ?? []) res.write('data: {"loja":true}\n\n'); };
+  const avisarLoja = () => { transmitir('loja'); emitir('painel', { loja: true }); };
   const marcar = () => `${catalogo.marca()}|${paraSite().faixa}`;
   let marca = marcar();
   const relogioDescontos = setInterval(() => { const m = marcar(); if (m !== marca) { marca = m; avisarLoja(); } }, 20_000); relogioDescontos.unref();
@@ -210,7 +225,7 @@ export function criarApp({ banco, conf }) {
     const rota = `${method} ${partes[0]}`;
 
     if (rota === 'GET loja' && !partes[1]) return enviarJson(req, res, 200, { aberto: aberto(), faixa: paraSite().faixa || FAIXA, entrega: { bairros: bairros() }, corredores: CORREDORES, produtos: catalogo.todos() });
-    if (rota === 'GET loja' && partes[1] === 'eventos') return ouvir(req, res, 'loja', undefined, 2000);
+    if (rota === 'GET loja' && partes[1] === 'eventos') { if (conf.semAvisosDaLoja) { res.writeHead(204, cabecalhos(req)); return res.end(); } return ouvir(req, res, 'loja', undefined, 2000); }
     if (rota === 'GET demonstracao') {
       // Só na demonstração, e só para quem abre no próprio computador (ou com MOSTRAR_SENHA=sim).
       const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host ?? '') && /^(::1|(::ffff:)?127\.)/.test(req.socket.remoteAddress ?? '');
@@ -437,6 +452,7 @@ export function criarApp({ banco, conf }) {
     }
   });
   servidor.requestTimeout = 15_000;
+  Object.assign(servidor, { entregarAviso: entregar, recarregar: () => catalogo.recarregar(), telasAbertas: () => ouvintes.size });
   servidor.encerrar = () => { clearInterval(relogioDescontos); for (const g of ouvintes.values()) for (const r of g) r.end(); servidor.close(); servidor.closeAllConnections(); };
   return servidor;
 }

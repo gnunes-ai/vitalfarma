@@ -1,6 +1,6 @@
 # Vital Farma: loja e painel de tele-entrega
 
-Demonstração feita pela Vorcex. Não é o site oficial. Precisa só do Node 24 ou mais novo, sem instalar pacotes.
+Demonstração feita pela Vorcex. Não é o site oficial. No computador, precisa só do Node 24 ou mais novo. A única biblioteca (`npm ci`) serve para a publicação na Vercel e para os testes dela.
 
 ```
 npm start        abre em http://localhost:4310
@@ -85,7 +85,12 @@ npm run copia -- restaurar dados/copias/ARQUIVO.db  volta a cópia, com o site d
 
 ## Demonstração na Vercel
 - `vercel.json` chama `scripts/vercel.mjs`, que monta a publicação. Páginas e dados saem de `src/vercel.mjs`; imagens, estilos e fontes saem direto da rede da Vercel.
-- **Os pedidos não ficam guardados.** O banco fica na memória, nasce com pedidos de exemplo e recomeça quando a Vercel desliga ou troca a máquina. A Vercel abre várias máquinas mesmo com pouca gente, e uma não vê os pedidos nem os logins da outra (medido em 29/12/2026: o pedido foi achado em 1 de 53 consultas). Ali só a navegação da loja é confiável, até existir um banco externo. Por isso `PROPOSTA=nao` é recusado ali.
+- **Um banco para todas as máquinas.** A Vercel liga várias máquinas e não guarda arquivos. Por isso os dados ficam em um Postgres do Neon (`DATABASE_URL`, criada pela aba Storage do projeto). Cada máquina trabalha em uma cópia na memória e só responde depois de gravar na fila comum. Se duas gravam juntas, a segunda desfaz e repete com o dado novo (`src/sincronia.mjs`, `src/guarda.mjs`, `src/nuvem.mjs`).
+- **Sem `DATABASE_URL`**, a loja abre só para ver: pedidos pausados e painel trancado. `PROPOSTA=nao` é recusado.
+- Mudança feita em uma máquina chega à tela aberta em outra em até uns 3 segundos. Na loja, preço e disponibilidade se acertam ao abrir ou recarregar a página.
+- Na demonstração, os pedidos de exemplo (telefone 5190000…) são renovados quando uma máquina liga depois de 6 horas. Os outros pedidos ficam. Ao mudar para `PROPOSTA=nao`, use um banco novo.
+- Ligue o banco só ao ambiente Production, para uma prévia nunca mexer nos pedidos do endereço principal.
+- Painel aberto o dia inteiro mantém máquina e banco ligados e gasta a cota dos planos grátis. Para uso diário da farmácia, conte com planos pagos.
 - Variáveis do projeto: `SENHA_DONO`, `SENHA_EQUIPE`, `SENHA_FARMACEUTICO` e `SENHA_ENTREGADOR` (12 caracteres ou mais). Sem elas, a loja abre e o painel fica trancado. `MOSTRAR_SENHA=sim` põe as contas na tela de entrada para qualquer pessoa com o link.
 - A finalização avisa que o pedido não chega à farmácia, e o Google não indexa.
 
@@ -97,4 +102,4 @@ npm run copia -- restaurar dados/copias/ARQUIVO.db  volta a cópia, com o site d
 - Revisar o texto de privacidade e as regras da venda de remédios pela internet (RDC 44/2009).
 - Hospedar com HTTPS e disco persistente, `PROPOSTA=nao`, `PROXY_CONFIAVEL=sim` se houver proxy, senha própria e cópia de segurança de `dados/`.
 - Trocar as duas senhas iniciais e criar uma conta para cada pessoa.
-- O banco é um arquivo único (SQLite), suficiente para uma loja em um servidor. Supabase só passa a valer a pena com várias lojas ou vários servidores.
+- Em um servidor próprio, o banco é um arquivo único (SQLite). Na Vercel, é o Postgres do Neon: antes do uso real, definir a cópia de segurança dele. `npm run copia` só copia o arquivo local.

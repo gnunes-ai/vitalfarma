@@ -58,6 +58,7 @@ export function abrirBanco(caminho, relogio = Date.now) {
       inicio INTEGER, fim INTEGER, ativo INTEGER NOT NULL DEFAULT 1, criado INTEGER NOT NULL
     );
     CREATE TABLE IF NOT EXISTS desconto_produtos (slug TEXT PRIMARY KEY REFERENCES catalogo (slug), desconto INTEGER NOT NULL REFERENCES descontos (id) ON DELETE CASCADE);
+    CREATE TABLE IF NOT EXISTS limites (chave TEXT PRIMARY KEY, n INTEGER NOT NULL, fim INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS registro (id INTEGER PRIMARY KEY, em INTEGER NOT NULL, quem TEXT NOT NULL, acao TEXT NOT NULL);
   `);
 
@@ -87,8 +88,10 @@ export function abrirBanco(caminho, relogio = Date.now) {
   const buscar = (coluna, valor) => montar(db.prepare(`SELECT * FROM pedidos WHERE ${coluna} = ?`).get(valor));
 
   function transacao(fn) {
-    db.exec('BEGIN IMMEDIATE');
-    try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
+    // Na nuvem, a visita inteira já é uma transação: aqui dentro vira só um passo dela
+    const [abrir, valer, desfazer] = db.isTransaction ? ['SAVEPOINT passo', 'RELEASE passo', 'ROLLBACK TO passo; RELEASE passo'] : ['BEGIN IMMEDIATE', 'COMMIT', 'ROLLBACK'];
+    db.exec(abrir);
+    try { const r = fn(); db.exec(valer); return r; } catch (e) { db.exec(desfazer); throw e; }
   }
 
   const ativos = () => new Set(db.prepare("SELECT id FROM contas WHERE papel = 'entrega' AND ativa = 1").all().map((c) => c.id));

@@ -9,11 +9,11 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const pasta = mkdtempSync(join(tmpdir(), 'vf-vercel-')), servidor = join(pasta, 'functions', 'site.func'), SENHAS = { SENHA_DONO: 'chave-de-teste-um', SENHA_EQUIPE: 'chave-de-teste-dois', SENHA_FARMACEUTICO: 'chave-de-teste-tres', SENHA_ENTREGADOR: 'chave-de-teste-quatro' };
-let http, B, cookie;
-const pedir = (caminho, corpo) => fetch(B + caminho, corpo === undefined ? { headers: { cookie: cookie ?? '' } } : { method: 'POST', headers: { 'content-type': 'application/json', origin: B, cookie: cookie ?? '', 'x-forwarded-proto': 'https' }, body: JSON.stringify(corpo) });
+let http, B;
+const pedir = (caminho, corpo) => fetch(B + caminho, corpo === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json', origin: B, 'x-forwarded-proto': 'https' }, body: JSON.stringify(corpo) });
 before(async () => {
   execFileSync(process.execPath, [join(import.meta.dirname, '..', 'scripts', 'vercel.mjs'), pasta]);
-  Object.assign(process.env, SENHAS);
+  Object.assign(process.env, SENHAS); delete process.env.DATABASE_URL; delete process.env.POSTGRES_URL;
   const { default: atender } = await import(pathToFileURL(join(servidor, 'src', 'vercel.mjs')).href);
   http = createServer(atender); await new Promise((ok) => http.listen(0, '127.0.0.1', ok)); B = `http://127.0.0.1:${http.address().port}`;
 });
@@ -32,12 +32,12 @@ test('as páginas abrem, avisam que é demonstração e ficam fora do Google', a
   assert.match(await (await pedir('/finalizar')).text(), /este pedido não chega à farmácia/);
 });
 test('as senhas não aparecem para quem abre o link', async () => assert.deepEqual(await (await pedir('/api/demonstracao')).json(), {}));
-test('o pedido feito no site aparece no painel, com a entrada protegida', async () => {
-  assert.equal((await pedir('/api/painel')).status, 401);
-  const r = await pedir('/api/pedidos', { nome: 'Pessoa Teste', telefone: '51900001234', tipo: 'retirada', pagamento: 'pix', itens: [{ slug: 'dorflex-36', qtd: 1 }] }); assert.equal(r.status, 201); const { codigo } = await r.json();
-  const e = await pedir('/api/entrar', { usuario: 'dono', senha: SENHAS.SENHA_DONO }); assert.equal(e.status, 200); assert.match(e.headers.get('set-cookie'), /HttpOnly; SameSite=Strict.*Secure/); cookie = e.headers.get('set-cookie').split(';')[0];
-  const { pedidos } = await (await pedir('/api/painel')).json(); assert.ok(pedidos.some((p) => p.codigo === codigo)); assert.ok(pedidos.length > 5);
+test('sem banco externo, não aceita pedido nem login que sumiriam depois', async () => {
+  assert.equal((await (await pedir('/api/loja')).json()).aberto, false);
+  const r = await pedir('/api/pedidos', { nome: 'Pessoa Teste', telefone: '51900001234', tipo: 'retirada', pagamento: 'pix', itens: [{ slug: 'dorflex-36', qtd: 1 }] }); assert.equal(r.status, 409); assert.match((await r.json()).erro, /pausados/);
+  assert.equal((await pedir('/api/entrar', { usuario: 'dono', senha: SENHAS.SENHA_DONO })).status, 401); assert.equal((await pedir('/api/painel')).status, 401);
 });
+test('a biblioteca do banco vai junto e abre sozinha', async () => { const { neon } = await import(pathToFileURL(join(servidor, 'node_modules', '@neondatabase', 'serverless', 'index.mjs')).href); assert.equal(typeof neon('postgresql://u:s@ep-teste.sa-east-1.aws.neon.tech/b').query, 'function'); });
 test('sem senha configurada, a loja abre e o painel fica trancado', () => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('SENHA_')));
   const codigo = `const { default: h } = await import(${JSON.stringify(pathToFileURL(join(servidor, 'src', 'vercel.mjs')).href)}); const s = (await import('node:http')).createServer(h).listen(0, '127.0.0.1', async () => { const B = 'http://127.0.0.1:' + s.address().port, e = await fetch(B + '/api/entrar', { method: 'POST', headers: { origin: B, 'content-type': 'application/json' }, body: '{"usuario":"dono","senha":""}' }); console.log((await fetch(B)).status, e.status, JSON.stringify(await (await fetch(B + '/api/demonstracao')).json())); process.exit(); });`;

@@ -112,6 +112,7 @@ export function abrirCatalogo(banco, relogio = Date.now, { exigirDados = false }
     },
     ligarDesconto(id, ativo) { if (!db.prepare('UPDATE descontos SET ativo = ? WHERE id = ?').run(ativo ? 1 : 0, id).changes) throw new ErroDeDados('', 'Desconto não encontrado.'); recarregar(); return this.descontos().find((x) => x.id === id); },
     excluirDesconto(id) { const d = descontos.find((x) => x.id === id); if (!d) throw new ErroDeDados('', 'Desconto não encontrado.'); db.prepare('DELETE FROM descontos WHERE id = ?').run(id); recarregar(); return d; },
+    recarregar, // outra máquina mudou o banco
     // Muda quando algum desconto começa ou termina sozinho pela data
     marca: () => descontos.map((d) => d.id + situacao(d)).join()
   };

@@ -8,6 +8,8 @@ mkdirSync(servidor, { recursive: true });
 // Imagens, estilos e fontes saem direto da rede da Vercel. As páginas são montadas pelo servidor.
 for (const p of ['css', 'fonts', 'img', 'js']) cpSync(join(raiz, 'public', p), join(saida, 'static', p), { recursive: true });
 for (const p of ['src', 'partes', 'public']) cpSync(join(raiz, p), join(servidor, p), { recursive: true });
+// A única biblioteca do projeto, usada só na nuvem para falar com o banco (instale antes com npm ci)
+cpSync(join(raiz, 'node_modules', '@neondatabase', 'serverless'), join(servidor, 'node_modules', '@neondatabase', 'serverless'), { recursive: true });
 const gravar = (f, v) => writeFileSync(f, JSON.stringify(v, null, 2));
 gravar(join(servidor, 'package.json'), { type: 'module' });
 gravar(join(servidor, '.vc-config.json'), { runtime: 'nodejs24.x', handler: 'src/vercel.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, supportsResponseStreaming: true, maxDuration: 300, regions: ['gru1'] });

@@ -14,5 +14,8 @@
     "test:tela": "node tests/tela/pdf04.mjs",
     "senha": "node scripts/senha.mjs",
     "copia": "node scripts/copia.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
   }
 }
