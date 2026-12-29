@@ -1,0 +1,15 @@
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="faixa"><div class="largura"><p><b id="faixa-texto">{{faixa}}</b> <a href="/#quanto-custa" data-consulta>Ver condições</a></p><p class="faixa-dir"><a href="tel:{{telefone}}">{{ic:fone}}{{telefoneTexto}}</a><a href="https://wa.me/{{whatsapp}}" target="_blank" rel="noopener">{{ic:conversa}}WhatsApp</a></p></div></div>
+<header class="topo" id="topo"><div class="largura topo-linha">
+  <a class="marca" href="/" aria-label="Vital Farma, início"><svg viewBox="0 0 246 187" aria-hidden="true"><path d="M106 18L113 25Q120 32 113 39L41 111Q32 120 25 112L18 106A62 62 0 0 1 106 18Z"/><path d="M121 46Q128 39 135 46L168 79A62 62 0 0 1 80 167L46 133Q39 126 46 119Z"/><path d="M140 18A62 62 0 0 1 228 106L203 131Q199 134 199 128C199 104 190 84 175 70L140 35Q132 27 140 18Z"/></svg><img src="/img/marca-nome.png" width="546" height="252" alt=""></a>
+  <form class="busca" id="busca" action="/produtos" autocomplete="off" role="search">
+    <label class="so-leitor" for="q">Buscar produtos</label>{{ic:busca}}
+    <input id="q" type="search" autocomplete="off" maxlength="80" placeholder="Produto ou marca" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list">
+    <button type="button" class="busca-limpar" id="busca-limpar" aria-label="Limpar a busca" hidden>{{ic:fechar}}</button>
+    <button type="submit" aria-label="Buscar produtos">{{ic:busca}}<span>Buscar</span></button>
+    <div class="sugestoes" id="sugestoes" hidden></div>
+  </form>
+  <a class="topo-elo topo-fone" href="tel:{{telefone}}" aria-label="Ligar para a farmácia, {{telefoneTexto}}">{{ic:fone}}</a>
+  <a class="topo-elo" href="/pedidos" aria-label="Meus pedidos">{{ic:pedidos}}<span>Meus pedidos</span></a>
+  <button class="topo-sacola" type="button" id="abrir-sacola" aria-haspopup="dialog" aria-label="Sacola vazia">{{ic:sacola}}<span id="sacola-resumo">Sacola</span></button>
+</div></header>

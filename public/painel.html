@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<title>Balcão | Vital Farma</title>
+{{>cabeca}}
+<link rel="stylesheet" href="/css/loja.css"><link rel="stylesheet" href="/css/ofertas.css"><link rel="stylesheet" href="/css/painel.css"><script type="module" src="/js/painel.js"></script>
+</head><body class="p-corpo">
+<main id="entrada" class="p-entrada" hidden>
+  <div class="p-fundo"><svg viewBox="0 0 246 186" aria-hidden="true"><defs><linearGradient id="c-luz" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e23a4f"/><stop offset=".55" stop-color="#bd1a30"/><stop offset="1" stop-color="#96122a"/></linearGradient><linearGradient id="c-fio" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#ff9aa6" stop-opacity=".9"/><stop offset=".45" stop-color="#ff9aa6" stop-opacity="0"/></linearGradient></defs><g fill="url(#c-luz)" stroke="url(#c-fio)" stroke-width=".7"><path d="M106 18L113 25Q120 32 113 39L41 111Q32 120 25 112L18 106A62 62 0 0 1 106 18Z"/><path d="M121 46Q128 39 135 46L168 79A62 62 0 0 1 80 167L46 133Q39 126 46 119Z"/><path d="M140 18A62 62 0 0 1 228 106L203 131Q199 134 199 128C199 104 190 84 175 70L140 35Q132 27 140 18Z"/></g></svg>
+  <img class="p-nome-marca" src="/img/marca-nome-branca.png" width="546" height="252" alt="Vital Farma"></div>
+  <form id="entrar" class="p-login"><h1>Entrar</h1><p>Equipe e entregadores, cada um com a própria conta.</p>
+    <div class="campo"><label for="usuario">Usuário ou e-mail</label><div class="p-dentro">{{ic:pessoa}}<input class="entrada" id="usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required></div></div>
+    <div class="campo"><label for="senha">Senha</label><div class="p-dentro">{{ic:cadeado}}<input class="entrada" id="senha" name="password" type="password" autocomplete="current-password" maxlength="200" required><button type="button" class="p-ver" id="ver-senha" aria-pressed="false" aria-label="Mostrar senha">{{ic:olho}}</button></div></div>
+    <p class="erro" id="erro-entrar" role="alert"></p><button class="botao" id="bt-entrar">Entrar</button>
+    <div class="p-demo" id="demo" hidden><p>Só nesta demonstração, entre direto como:</p><div id="demo-contas"></div></div>
+    <p class="nota">Esqueceu a senha? O dono cria uma provisória em Equipe e você troca ao entrar.</p><a class="p-voltar" href="/">Voltar ao site</a></form>
+</main>
+<div id="painel" class="p-tela" hidden>
+  <aside class="p-lado"><a class="p-marca" href="/" target="_blank" title="Abrir o site"><img src="/img/marca-nome-branca.png" width="546" height="252" alt="Vital Farma, abrir o site"></a>
+    <nav id="nav" aria-label="Painel"></nav><div class="p-conta" id="conta"></div></aside>
+  <div class="p-meio">
+    <header class="p-topo"><h1 id="titulo"></h1><p class="treino" id="treino" hidden>Dados fictícios</p>
+      <div class="p-acoes"><label class="chave"><input type="checkbox" id="aberto" role="switch"><i aria-hidden="true"></i><span id="aberto-texto">Recebendo pedidos</span></label>
+        <button type="button" class="p-som" id="som" popovertarget="som-caixa"></button>
+        <button type="button" class="botao" id="lancar" aria-label="Lançar pedido por telefone" title="Lançar pedido por telefone">{{ic:fone}}<span>Lançar pedido</span></button></div></header>
+    <p class="p-faixa" id="conexao" role="status" hidden>Sem conexão ao vivo. Tentando de novo.</p>
+    <p class="p-faixa ruim" id="pausado" hidden>O site está sem receber pedidos. Ligue a chave acima para voltar.</p>
+    <a class="p-faixa" id="espera" href="#pedidos" hidden>{{ic:sacola}}<span></span></a>
+    <div class="p-faixa" id="acordar-som" role="status" hidden>{{ic:som}}<span id="som-diz"></span><button type="button" class="botao claro" id="som-tocar">Tocar agora</button><button type="button" class="botao" id="som-ouvi" hidden>Ouvi</button></div>
+    <main id="conteudo" tabindex="-1"></main>
+  </div>
+</div>
+<div class="p-caixa" id="som-caixa" popover><h2>Aviso de pedido novo</h2>
+  <label class="chave"><input type="checkbox" id="som-ligado" role="switch"><i aria-hidden="true"></i><span>Tocar quando chegar pedido</span></label>
+  <label class="chave"><input type="checkbox" id="som-repete" role="switch"><i aria-hidden="true"></i><span>Repetir até alguém atender</span></label>
+  <div class="campo"><label for="som-volume">Volume</label><input id="som-volume" type="range" min="10" max="100" step="5"></div>
+  <button type="button" class="botao claro" id="som-teste">{{ic:tocar}}Testar o som</button><p class="nota">Vale para este aparelho.</p></div>
+<dialog class="gaveta p-detalhe" id="detalhe" aria-labelledby="d-titulo"></dialog>
+<div class="recado" id="recado" role="status"></div>
+<div id="comanda" class="comanda" aria-hidden="true"></div>
+</body></html>

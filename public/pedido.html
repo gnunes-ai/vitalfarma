@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<title>Seu pedido | Vital Farma</title>
+{{>cabeca}}
+<link rel="stylesheet" href="/css/loja.css"><link rel="stylesheet" href="/css/rota.css"><link rel="stylesheet" href="/css/ofertas.css"><script type="module" src="/js/comum.js"></script><script type="module" src="/js/pedido.js"></script>
+</head><body>
+{{>topo}}
+<main id="conteudo"><section class="andamento" id="andamento"><div class="largura"><h1 id="titulo" role="status">Carregando seu pedido</h1><p id="sub"></p></div>{{>rota}}</section>
+<div class="largura colunas" id="colunas" hidden><div><div id="decisao" aria-live="polite"></div><ol class="etapas" id="etapas"></ol><p class="erro" id="erro" role="alert"></p><div id="acoes"></div></div><aside class="cupom" id="cupom" aria-label="Itens do pedido"></aside></div></main>
+{{>rodape}}
+</body></html>

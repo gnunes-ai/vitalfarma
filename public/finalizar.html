@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<title>Finalizar pedido | Vital Farma</title>
+{{>cabeca}}
+<link rel="stylesheet" href="/css/loja.css"><link rel="stylesheet" href="/css/ofertas.css"><script type="module" src="/js/comum.js"></script><script type="module" src="/js/finalizar.js"></script>
+</head><body>
+{{>topo}}
+<main id="conteudo" class="largura pagina"><h1 id="titulo-compra">Finalizar pedido</h1>
+<p class="rever" id="rever" hidden><span></span><a class="elo" href="#b5">Rever valores</a></p>
+<section class="copia" id="copia" aria-labelledby="titulo-compra" hidden></section>
+<div id="vazia" class="vazio" hidden><p>Sua sacola está vazia.</p><a class="botao" href="/produtos">Ver produtos</a></div>
+<p class="aviso" id="fechado" hidden>Os pedidos pelo site estão pausados agora. Ligue para {{telefoneTexto}} ou chame no WhatsApp.</p>
+<form class="compra" id="compra" novalidate hidden><div>
+  <section class="bloco" aria-labelledby="b1"><h2 id="b1">Seus itens</h2><div id="itens"></div></section>
+  <fieldset class="bloco" id="s-receber"><legend>Como você quer receber?</legend><div class="escolhas">
+    <label class="escolha"><input type="radio" name="tipo" value="entrega" checked><span>{{ic:moto}}<span style="all:unset">Tele-entrega<small>No seu endereço</small></span></span></label>
+    <label class="escolha"><input type="radio" name="tipo" value="retirada"><span>{{ic:loja}}<span style="all:unset">Retirar na loja<small>Estr. Cristiano Kraemer, 71</small></span></span></label></div>
+    <p class="aviso" id="retirar" hidden>Retire na Estrada Cristiano Kraemer, 71, Vila Nova, quando o pedido aparecer como pronto. {{horario}}</p><div class="campos" id="endereco" style="margin-top:20px">
+      <div class="campo m4"><label for="rua">Rua</label><input class="entrada" id="rua" name="rua" autocomplete="address-line1" maxlength="120"></div>
+      <div class="campo m2"><label for="numero">Número</label><input class="entrada" id="numero" name="numero" maxlength="12" autocomplete="off"></div>
+      <div class="campo m3"><label for="bairro">Bairro</label><input class="entrada" id="bairro" name="bairro" autocomplete="address-level3" maxlength="60"></div>
+      <div class="campo m3 cheio"><label for="cidade">Cidade</label><input class="entrada" id="cidade" name="cidade" autocomplete="address-level2" maxlength="60" value="Porto Alegre"></div>
+      <p class="aviso campo" id="area" role="status"></p><div class="campo"><label for="complemento">Complemento ou referência (opcional)</label><input class="entrada" id="complemento" name="complemento" maxlength="120" autocomplete="address-line2"></div>
+    </div></fieldset>
+  <section class="bloco" id="s-dados" aria-labelledby="b3"><h2 id="b3">Seus dados</h2><div class="campos">
+      <div class="campo m3 dado"><label for="nome">Nome</label><input class="entrada" id="nome" name="nome" autocomplete="name" maxlength="80"></div>
+      <div class="campo m3 dado"><label for="telefone">Telefone com DDD</label><input class="entrada" id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20"></div>
+      <div class="campo"><label for="obs">Recado para o balcão (opcional)</label><textarea class="entrada" id="obs" name="obs" maxlength="300"></textarea></div>
+      <label class="marcar"><input type="checkbox" id="lembrar"> Lembrar meus dados neste aparelho</label></div></section>
+  <fieldset class="bloco" id="s-pagar"><legend>Pagamento ao receber</legend><div class="escolhas tres">
+    <label class="escolha"><input type="radio" name="pagamento" value="pix"><span>Pix</span></label><label class="escolha"><input type="radio" name="pagamento" value="cartao"><span>Cartão</span></label><label class="escolha"><input type="radio" name="pagamento" value="dinheiro"><span>Dinheiro</span></label></div>
+    <div class="campo" id="caixa-troco" style="margin-top:16px;max-width:280px" hidden><label for="troco">Troco para quanto? (opcional)</label><input class="entrada" id="troco" name="troco" inputmode="decimal" placeholder="R$ 100,00" maxlength="12" aria-describedby="troco-erro"><p class="erro" id="troco-erro" role="alert"></p></div></fieldset>
+</div>
+<aside class="resumo" aria-labelledby="b5"><h2 id="b5" tabindex="-1">Resumo</h2><p class="falta-valor" id="pendencias" role="status" hidden></p><ul id="resumo-itens"></ul><p class="poupa" id="poupa" hidden>Você economiza <b></b></p><dl class="resumo-dados" id="resumo-dados"></dl><p class="somar"><span id="rotulo-total">Total</span><strong id="total"></strong></p><p class="nota" id="explica"></p><p class="erro" id="erro" role="alert"></p>
+<p class="nota aviso-envio">{{avisoEnvio}}</p><button class="botao enviar" id="enviar"><span class="enviar-texto"><svg class="enviar-bolsa" viewBox="-30 -74 60 76" aria-hidden="true"><path d="M-11-54v-6a11 11 0 0 1 22 0v6" fill="none" stroke="#fff" stroke-width="4"/><path d="M-24-54H24L27 0H-27z" fill="#fff"/><use href="#m-coracao" transform="translate(-20 -44) scale(.163)" fill="#c2182f"/></svg><span id="enviar-rotulo">Enviar pedido</span></span><span class="enviar-rua" aria-hidden="true">{{>moto}}</span><span class="enviar-feito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.700l5 5L19.500 7" pathLength="1"/></svg>Pedido enviado!</span></button><span class="so-leitor" role="status" id="voz"></span><p class="nota">Você paga só ao receber. Usamos seus dados para este pedido. <a href="/privacidade">Privacidade</a></p></aside>
+</form></main>
+{{>rodape}}
+</body></html>

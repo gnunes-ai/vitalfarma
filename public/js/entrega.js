@@ -1,0 +1,16 @@
+import { $, el, pedir, aoVivo, hora, mostrarTelefone, PAGAMENTO, reais } from './util.js';
+const token = location.pathname.split('/')[2], raiz = `/api/entrega/${token}`; let antes = '';
+function mostrar(p) {
+  const s = JSON.stringify(p); if (s === antes) return; antes = s; const e = p.endereco, bloco = (...f) => el('section', { class: 'e-bloco' }, ...f);
+  const topo = el('header', { class: 'e-topo' }, el('img', { src: '/img/marca-nome.png', alt: 'Vital Farma', width: 546, height: 252 }), el('b', {}, p.codigo));
+  if (!e) { $('#tela').replaceChildren(topo, bloco(el('h1', {}, { entregue: 'Entrega concluída', cancelado: 'Pedido cancelado' }[p.status] ?? 'Ainda não está pronto'), el('p', {}, p.status === 'entregue' ? 'Os dados do cliente saíram desta tela.' : p.status === 'cancelado' ? 'Não saia com este pedido. Fale com o balcão.' : 'Esta tela muda sozinha quando o balcão liberar.'))); $('#pe').replaceChildren(); return; }
+  const lugar = encodeURIComponent(`${e.rua}, ${e.numero}, ${e.bairro}, ${e.cidade}, RS`);
+  $('#tela').replaceChildren(topo,
+    bloco(el('h1', {}, `${e.rua}, ${e.numero}`), el('p', {}, `${e.bairro}, ${e.cidade}`), e.complemento ? el('p', {}, el('strong', {}, e.complemento)) : null, el('a', { class: 'botao', href: `https://www.google.com/maps/dir/?api=1&destination=${lugar}`, target: '_blank', rel: 'noopener' }, 'Abrir rota no mapa')),
+    bloco(el('h2', {}, p.pagamento === 'pix' ? 'Receber por Pix' : p.pagamento ? `Receber em ${p.pagamento === 'cartao' ? 'cartão' : 'dinheiro'}` : 'Receber'), el('p', { class: 'valor' }, reais(p.total)), p.troco ? el('p', {}, `Paga com ${reais(p.troco)}. Leve ${reais(Math.max(0, p.troco - p.total))} de troco.`) : null, el('p', {}, `${p.volumes} ${p.volumes === 1 ? 'item' : 'itens'} na sacola.${p.previsao ? ` Previsão até ${hora(p.previsao)}.` : ''}`), p.receita ? el('p', { class: 'aviso' }, 'Peça a receita na entrega.') : null),
+    bloco(el('h2', {}, p.nome), el('p', {}, mostrarTelefone(p.telefone)), p.obs ? el('p', { class: 'aviso' }, p.obs) : null, el('div', { class: 'e-links' }, el('a', { class: 'botao claro', href: `tel:+55${p.telefone}` }, 'Ligar'), el('a', { class: 'botao claro', href: `https://wa.me/55${p.telefone}`, target: '_blank', rel: 'noopener' }, 'WhatsApp'))));
+  const saida = p.status === 'separando'; let certo = saida; const erro = el('p', { class: 'erro', role: 'alert' });
+  $('#pe').replaceChildren(erro, el('button', { type: 'button', class: `botao${saida ? '' : ' verde'}`, onclick: async (x) => { const b = x.currentTarget; if (!certo) { certo = true; b.textContent = 'Confirmar que entreguei'; return; } b.disabled = true; try { mostrar(await pedir(`${raiz}/passar`, { para: saida ? 'caminho' : 'entregue' })); } catch (y) { erro.textContent = y.message; b.disabled = false; if (y.status === 409) buscar(); } } }, saida ? 'Saí para entregar' : 'Entreguei'));
+}
+async function buscar() { try { mostrar(await pedir(raiz)); return true; } catch (e) { if (!antes || e.status === 404) $('#tela').replaceChildren(el('section', { class: 'e-bloco' }, el('h1', {}, e.status === 404 ? 'Link inválido' : 'Sem conexão'), el('p', {}, e.message))); return e.status !== 404; } }
+if (await buscar()) aoVivo(`${raiz}/eventos`, buscar);

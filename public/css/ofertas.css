@@ -1,0 +1,17 @@
+/* Descontos na loja: selo, preço de/por e economia na sacola */
+.selo { display: inline-flex; align-items: center; min-height: 26px; padding: 3px 10px; border-radius: 6px; background: var(--vermelho); color: #fff; font: 700 .875rem/1.2 var(--titulo); font-variant-numeric: tabular-nums; }
+.cartao { position: relative; } .cartao > .selo { position: absolute; top: 10px; left: 10px; z-index: 2; pointer-events: none; transform-origin: left; }
+.esgotado > .selo { display: none; }
+.preco-caixa { display: grid; line-height: 1.15; } .preco-caixa s, .linha-item b s { font: 500 .9375rem var(--corpo, inherit); color: var(--texto); } .preco-caixa small { font: 600 .9375rem/1.3 var(--corpo); color: var(--vermelho); margin-top: 2px; } .preco-caixa small span { display: block; font-weight: 400; font-size: .875rem; color: var(--texto); } .oferta { color: var(--vermelho) !important; }
+.etiqueta s { grid-column: 1; font-size: .875rem; line-height: 1.1; color: var(--texto); margin-top: 4px; } .etiqueta s + strong { margin-top: 0; } .etiqueta-selo { grid-column: 1; font: 700 .875rem/1.25 var(--titulo); color: var(--vermelho); } .etiqueta:has(s, .etiqueta-selo) .etiqueta-por { grid-row: 1 / 5; }
+.ficha-selo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .ficha-selo .selo { font-size: 1.125rem; padding: 7px 14px; border-radius: 8px; } .ficha-selo > span:last-child:not(.selo) { font-weight: 600; } .ficha-preco .preco-caixa { gap: 4px; } .ficha-preco s { font-size: 1.125rem; } .ficha-preco small { font-size: 1.0625rem; } .ficha-botoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.linha-item > b { text-align: right; } .linha-item > .elo { justify-self: end; } .linha-item b s { display: block; line-height: 1.2; } .linha-oferta { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 2px 0 0; } .linha-item.com-oferta > .mini, .linha-item:has(.linha-oferta) > .mini { align-self: start; }
+.completar { min-height: 44px; padding: 6px 14px; border: 1.5px dashed var(--vermelho); border-radius: 10px; background: #fff; color: var(--vermelho); font: 600 .9375rem/1.25 inherit; font-family: inherit; text-align: left; }
+.poupa { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 10px; background: #e8f5ee; color: #0f5f38; font-weight: 600; } .poupa[hidden] { display: none; } .poupa b { font-variant-numeric: tabular-nums; }
+#cupom .selo { display: inline-flex; margin-left: 8px; font-size: .8125rem; min-height: 22px; padding: 2px 8px; }
+.sugestao .selo { flex: none; font-size: .8125rem; } .sugestao .oferta { color: var(--vermelho); }
+.palco-lista .selo { margin-top: 6px; width: max-content; flex: none; }
+.f-ofertas { color: var(--vermelho); font-weight: 700; }
+.sem-foto { width: 100%; height: 100%; }
+.ofertas { padding-bottom: 0; }
+@media (max-width: 480px) { .cartao > .selo { top: 8px; left: 8px; font-size: .8125rem; padding: 3px 8px; } }

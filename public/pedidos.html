@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<title>Meus pedidos | Vital Farma</title>
+{{>cabeca}}
+<link rel="stylesheet" href="/css/loja.css"><link rel="stylesheet" href="/css/ofertas.css"><script type="module" src="/js/comum.js"></script><script type="module" src="/js/pedidos.js"></script>
+</head><body>
+{{>topo}}
+<main id="conteudo" class="largura pagina"><h1>Meus pedidos</h1><p>Copie um pedido antigo com um toque. Antes de enviar, você confere e muda o que quiser.</p><div id="lista" aria-live="polite"></div>
+<section class="ajuda-pedidos" aria-labelledby="t-ajuda"><h2 id="t-ajuda">Não achou seu pedido?</h2><p>A lista fica guardada só neste navegador. Em outro celular ou navegador, abra o link que a farmácia enviou e confirme o final do telefone.</p><p>Perdeu o link ou não lembra o código? Ligue para <a href="tel:{{telefone}}">{{telefoneTexto}}</a>. O balcão acha o pedido pelo nome e telefone, confirma que é você e manda o link de novo.</p><p>Se este aparelho é de mais gente, apague a lista ao terminar. Isso não cancela nada nem apaga seus dados na farmácia: <a href="/privacidade">veja como pedir isso</a>.</p><button type="button" class="botao claro" id="tirar-tudo" hidden>Apagar a lista deste aparelho</button></section></main>
+{{>rodape}}
+</body></html>

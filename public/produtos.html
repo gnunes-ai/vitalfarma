@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<title>Produtos | Vital Farma</title>
+<meta name="description" content="Remédios, vitaminas, higiene, cabelos, pele, bebê e curativos da Vital Farma, com tele-entrega em Porto Alegre ou retirada na Vila Nova.">
+{{>cabeca}}
+<link rel="stylesheet" href="/css/loja.css"><link rel="stylesheet" href="/css/ofertas.css"><script type="module" src="/js/comum.js"></script><script type="module" src="/js/produtos.js"></script>
+</head><body>
+{{>topo}}
+<main id="conteudo" class="largura pagina">
+  <div class="cabeca-lista"><div><h1 id="titulo">Todos os produtos</h1><p id="conta" role="status">&nbsp;</p></div><div class="ordem"><label for="ordem">Ordenar</label><select id="ordem"><option value="">Ordem da loja</option><option value="preco">Menor preço da embalagem</option><option value="nome">Nome, de A a Z</option></select></div></div>
+  <nav class="filtros" id="filtros" aria-label="Filtrar por corredor"></nav>
+  <div class="sobre-lista" id="sobre-lista" hidden></div>
+  <div id="resultado"></div>
+  <p class="nota" style="margin-top:32px">Preços fictícios desta demonstração. Leia a bula dos medicamentos e, em dúvida, fale com o farmacêutico.</p>
+</main>
+{{>rodape}}
+</body></html>

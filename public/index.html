@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR" class="vivo"><head>
+<title>Vital Farma | Farmácia com tele-entrega na Vila Nova, Porto Alegre</title>
+<meta name="description" content="Compre na Vital Farma sem sair de casa: remédios, vitaminas, higiene, pele e bebê. Tele-entrega em Porto Alegre, com acompanhamento do pedido.">
+<meta property="og:title" content="Vital Farma: pediu, a Vital leva"><meta property="og:locale" content="pt_BR">
+{{>cabeca}}
+<link rel="stylesheet" href="/css/botoes.css"><script type="module" src="/js/toque.js"></script>
+<link rel="stylesheet" href="/css/inicio.css"><link rel="stylesheet" href="/css/rota.css"><link rel="stylesheet" href="/css/ofertas.css"><script type="module" src="/js/comum.js"></script><script type="module" src="/js/inicio.js"></script>
+</head><body>
+{{>topo}}{{>corredores}}
+<main id="conteudo">
+<section class="abertura" aria-labelledby="t-abertura">
+  <div class="capsulas" id="capsulas" aria-hidden="true"></div>
+  <div class="abertura-texto largura">
+    <h1 id="t-abertura">Pediu, <span>a Vital leva.</span></h1>
+    <p>Higiene, beleza, remédio e tudo do bebê. Entrega em Porto&nbsp;Alegre ou retirada na Vila&nbsp;Nova.</p>
+    <div class="abertura-acoes"><a class="botao" href="/produtos">Ver produtos</a><a class="botao branco" href="#quanto-custa" data-consulta>{{ic:moto}}Consultar entrega</a></div>
+  </div>
+</section>
+
+<div class="borda" id="borda" aria-hidden="true"><svg viewBox="0 0 1200 100" preserveAspectRatio="none"><path d="M0 0V72C200 96 420 40 640 58S1040 92 1200 60V0Z"/><path d="M0 0V38C220 74 420 66 640 34S1040 30 1200 52V0Z"/></svg></div>
+<section class="destaques" aria-labelledby="t-destaques">
+  <div class="largura cabeca"><h2 id="t-destaques">Destaques da loja</h2><a href="/produtos">Ver todos os produtos</a></div>
+  <div class="vitrine" id="vitrine"><ul class="prateleira" id="prateleira" aria-label="Produtos em destaque">{{prateleira}}</ul>
+    <div class="setas"><button type="button" class="redondo" data-passo="-1" aria-label="Produtos anteriores">{{ic:esq}}</button><button type="button" class="redondo" data-passo="1" aria-label="Próximos produtos">{{ic:dir}}</button></div></div>
+</section>
+
+<section class="secao largura" aria-labelledby="t-corredores">
+  <div class="cabeca"><h2 id="t-corredores">Os corredores da loja</h2></div>
+  <ul class="placas">{{corredores}}</ul>
+</section>
+
+<section class="secao ofertas" id="ofertas" aria-labelledby="t-ofertas" {{semOferta}}>
+  <div class="largura cabeca"><h2 id="t-ofertas">Ofertas de agora</h2><div class="cabeca-fim"><a href="/produtos?corredor=ofertas">Ver todas<span id="n-ofertas">{{nOfertas}}</span></a><div class="passos"><button type="button" class="redondo" data-rolar="-1" data-alvo="tr-of" aria-label="Ofertas anteriores">{{ic:esq}}</button><button type="button" class="redondo" data-rolar="1" data-alvo="tr-of" aria-label="Próximas ofertas">{{ic:dir}}</button></div></div></div>
+  <div class="trilho-caixa largura"><ul class="trilho" id="tr-of">{{ofertas}}</ul></div>
+</section>
+
+<section class="rotina" id="rotina" aria-labelledby="t-rotina"><div class="largura">
+  <h2 id="t-rotina">Cuidados do dia a dia</h2>
+  <div class="abas" role="tablist" aria-label="Escolha um cuidado" id="abas"></div>
+  <div class="palco" id="palco" role="tabpanel" tabindex="0"></div>
+</div></section>
+
+<section class="entrega" id="entrega" aria-labelledby="t-entrega"><div class="entrega-trilho"><div class="entrega-palco">
+  <div class="entrega-texto largura"><h2 id="t-entrega" data-retirada="Do balcão à retirada">Do balcão até a sua porta</h2><p id="entrega-frase">Este é um exemplo. No seu pedido, um link mostra em que etapa ele está.</p><div class="entrega-modo" role="group" aria-label="Ver exemplo de"><button type="button" aria-pressed="true" data-modo="entrega">Entrega</button><button type="button" aria-pressed="false" data-modo="retirada">Retirada</button><a href="#duvidas">Pular animação</a></div></div>
+  {{>rota}}
+  <div class="tempo largura"><div class="tempo-caixa"><div class="tempo-trilho" aria-hidden="true"><i class="tempo-cheio"></i></div><ol>
+    <li><button type="button"><span class="tempo-bola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7.500" pathLength="1"/></svg></span><strong>Pedido recebido</strong><span>O balcão ouve o aviso e confere cada item.</span></button></li>
+    <li><button type="button"><span class="tempo-bola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7.500" pathLength="1"/></svg></span><strong>Separando</strong><span>Tudo vai para a sacolinha e aparece a previsão.</span></button></li>
+    <li><button type="button"><span class="tempo-bola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7.500" pathLength="1"/></svg></span><strong data-retirada="Pronto para retirar">Saiu para entrega</strong><span data-retirada="O link avisa que a sacola está no balcão.">A moto parte e o seu link avisa na hora.</span></button></li>
+    <li><button type="button"><span class="tempo-bola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7.500" pathLength="1"/></svg></span><strong data-retirada="Retirado">Chegou!</strong><span data-retirada="Diga o código, confira, pague e pronto.">Confira a sacola, pague e pronto.</span></button></li>
+  </ol></div></div>
+</div></div></section>
+
+<section class="secao largura duvidas" id="duvidas" aria-labelledby="t-duvidas">
+  <div class="duvidas-topo"><h2 id="t-duvidas">Antes de pedir</h2><p>Não precisa criar conta. Seus pedidos ficam em “Meus pedidos”, neste aparelho.</p></div>
+  <ul class="perguntas" id="perguntas">
+    <li class="c-higiene aberta" id="quanto-custa"><h3><button type="button" aria-expanded="true" aria-controls="resposta-0">{{ic:moto}}<span>Quanto custa a entrega?</span></button></h3><div class="resposta" id="resposta-0"><div>{{ic:moto}}<strong>Depende do seu bairro.</strong><p>Se houver taxa, você vê o total e aprova antes de o pedido seguir. Retirar na loja não tem taxa.</p><a class="botao" href="#quanto-custa" data-consulta>Consultar meu bairro</a></div></div></li>
+    <li class="c-vitaminas"><h3><button type="button" aria-expanded="false" aria-controls="resposta-1">{{ic:relogio}}<span>Em quanto tempo chega?</span></button></h3><div class="resposta" id="resposta-1"><div>{{ic:relogio}}<strong>O link do pedido mostra a previsão.</strong><p>Ela aparece quando o balcão aceita. Com a loja fechada, o pedido fica guardado até ela abrir.</p></div></div></li>
+    <li class="c-cabelos"><h3><button type="button" aria-expanded="false" aria-controls="resposta-2">{{ic:carteira}}<span>E se o preço mudar ou faltar algo?</span></button></h3><div class="resposta" id="resposta-2"><div>{{ic:carteira}}<strong>Nada muda sem você aprovar.</strong><p>O link mostra a diferença e o novo total. Você aceita ou recusa, e só depois a sacola é separada.</p></div></div></li>
+    <li class="c-curativos"><h3><button type="button" aria-expanded="false" aria-controls="resposta-3">{{ic:busca}}<span>E se eu não achar o produto?</span></button></h3><div class="resposta" id="resposta-3"><div>{{ic:busca}}<strong>Escreva o nome no fim da sacola.</strong><p>O balcão procura e responde com o preço.</p><a class="botao" href="/produtos">Procurar na loja</a></div></div></li>
+    <li class="c-pele"><h3><button type="button" aria-expanded="false" aria-controls="resposta-4">{{ic:loja}}<span>Como retiro na loja?</span></button></h3><div class="resposta" id="resposta-4"><div>{{ic:loja}}<strong>Espere aparecer “Pronto para retirar”.</strong><p>No balcão, diga o código do pedido. Se tiver remédio com receita, traga a receita.</p><a class="botao" href="{{rota}}" target="_blank" rel="noopener">Como chegar</a></div></div></li>
+    <li class="c-remedios"><h3><button type="button" aria-expanded="false" aria-controls="resposta-5">{{ic:fechar}}<span>Posso cancelar o pedido?</span></button></h3><div class="resposta" id="resposta-5"><div>{{ic:fechar}}<strong>Pode, antes de o balcão separar.</strong><p>Cancele pelo próprio link. Depois disso, ligue com o código do pedido.</p><a class="botao" href="tel:{{telefone}}">{{telefoneTexto}}</a></div></div></li>
+    <li class="c-bebe"><h3><button type="button" aria-expanded="false" aria-controls="resposta-6">{{ic:fone}}<span>E se vier algo errado?</span></button></h3><div class="resposta" id="resposta-6"><div>{{ic:fone}}<strong>Ligue antes de abrir ou usar.</strong><p>Vale para item trocado, faltando ou com defeito. Guarde a embalagem e tenha o código do pedido: o balcão combina com você a troca ou a devolução.</p><a class="botao" href="tel:{{telefone}}">{{telefoneTexto}}</a></div></div></li>
+  </ul>
+</section>
+
+<section class="receita largura" id="receita" aria-labelledby="t-receita"><div class="receita-quadro">
+  <div class="receita-texto"><h2 id="t-receita">Remédio com receita</h2>
+    <ol class="passos-receita"><li><strong>Faça o pedido</strong><span>Quem exige receita vem marcado no site.</span></li><li><strong>Mostre a receita</strong><span>O balcão entra em contato e explica como.</span></li><li><strong>O farmacêutico confere</strong><span>Só depois disso o pedido é separado.</span></li></ol>
+    <p class="receita-acoes"><a class="botao" href="tel:{{telefone}}">Falar com o farmacêutico</a><a class="botao branco" href="/produtos?corredor=remedios">Procurar meu remédio</a></p>
+    <p class="receita-nota">{{ic:loja}}<span>Controle especial, com retenção de receita, é vendido só na loja.</span></p></div>
+  <div class="receita-folha"><svg class="papel" id="papel" viewBox="0 0 360 450" aria-hidden="true"><defs><path id="arco-c" d="M-50 0A50 50 0 0 1 50 0"/><path id="arco-b" d="M-59 0A59 59 0 0 0 59 0"/></defs>
+      <rect class="pp-folha" width="360" height="450" rx="8"/><path class="pp-cruz" d="M41 28h12v11h11v12H53v11H41V51H30V39h11z"/><text class="pp-t" x="78" y="54">Receita</text><text class="pp-ex" x="330" y="52" text-anchor="end">Exemplo</text>
+      <path class="pp-fio" d="M30 80H330M30 122H330M30 340H176"/><text class="pp-r" x="30" y="114">Nome</text><text class="pp-r" x="30" y="163">1.</text><text class="pp-r" x="30" y="247">2.</text><text class="pp-r" x="30" y="360">Assinatura</text>
+      <g class="pp-tinta"><path pathLength="1" d="M92 112c5-3 11-20 7-23c-4-2-6 14-5 20c.5 5 4 5 6 3c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1c3-4 6-14 6-18c-1 8-4 18 0 18c2 0 3 1 4 0M145 112c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c5-3 11-20 7-23c-4-2-6 14-5 20c.5 5 4 5 6 3c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1M194 112c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c5-3 11-20 7-23c-4-2-6 14-5 20c.5 5 4 5 6 3"/><path pathLength="1" d="M66 162c3-4 6-14 6-18c-1 8-4 18 0 18c2 0 3 1 4 0c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c5-3 11-20 7-23c-4-2-6 14-5 20c.5 5 4 5 6 3c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1M139 162c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9c5-3 11-20 7-23c-4-2-6 14-5 20c.5 5 4 5 6 3M184 162c3-4 6-14 6-18c-1 8-4 18 0 18c2 0 3 1 4 0c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c5-3 11-20 7-23c-4-2-6 14-5 20c.5 5 4 5 6 3"/><path pathLength="1" d="M66 194c4-2 6-8 2-8c-5 0-5 9 0 8c2 0 3-5 3-7c0 6 0 18-4 19c-5 1-3-8 5-12c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1M93 194c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1c3-4 6-14 6-18c-1 8-4 18 0 18c2 0 3 1 4 0M149 194c5-3 11-20 7-23c-4-2-6 14-5 20c.5 5 4 5 6 3c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c4-2 6-8 2-8c-5 0-5 9 0 8c2 0 3-5 3-7c0 6 0 18-4 19c-5 1-3-8 5-12M195 194c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c3-4 6-14 6-18c-1 8-4 18 0 18c2 0 3 1 4 0c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9"/><path pathLength="1" d="M66 246c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c5-3 11-20 7-23c-4-2-6 14-5 20c.5 5 4 5 6 3c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9c3-4 6-14 6-18c-1 8-4 18 0 18c2 0 3 1 4 0c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1M139 246c4-2 6-8 2-8c-5 0-5 9 0 8c2 0 3-5 3-7c0 6 0 18-4 19c-5 1-3-8 5-12c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9M168 246c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9c5-3 11-20 7-23c-4-2-6 14-5 20c.5 5 4 5 6 3"/><path pathLength="1" d="M66 278c1 6 5 7 7-1c.5-3 1-6 1-8c0 5 0 10 3 9c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1M112 278c3-4 6-14 6-18c-1 8-4 18 0 18c2 0 3 1 4 0c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1c5-3 11-20 7-23c-4-2-6 14-5 20c.5 5 4 5 6 3c1-6 3-8 4-6c1 2 0 5 0 7c1-6 4-9 5-7c1 2-1 7 2 7c1 0 2 0 3-1c5-1 8-7 4-8c-4-1-6 9 0 9c2 0 4 0 5-1"/><path pathLength="1" d="M44 332c14-30 28-44 30-34c2 12-22 40-16 40c8 0 20-34 26-32c5 2-6 26 0 26c7 0 10-18 16-18c4 0-1 14 4 14c6 0 9-12 14-11c4 1 0 9 5 9c9 0 22-8 40-20"/></g>
+      <g transform="translate(248 312) rotate(-13)"><g class="pp-carimbo"><circle r="70"/><circle r="44"/><path d="M-19 1l13 14L20-14"/><text><textPath href="#arco-c" startOffset="50%" text-anchor="middle">CONFERIDA</textPath></text><text><textPath href="#arco-b" startOffset="50%" text-anchor="middle">FARMACÊUTICO</textPath></text></g></g></svg></div></div>
+</section>
+
+<section class="ambulatorio" id="ambulatorio" aria-labelledby="t-amb"><div class="largura">
+  <img src="/img/ambulatorio.webp" width="1300" height="732" loading="lazy" alt="Medição de pressão no ambulatório da Vital Farma">
+  <div><h2 id="t-amb">Ambulatório na loja</h2><p>Toque no serviço e pergunte horário e valor pelo WhatsApp antes de vir.</p><svg class="batimento" id="batimento" viewBox="0 0 600 60" aria-hidden="true"><path pathLength="100" d="M0 34H96l10-9 10 9h22l8 9 13-40 15 52 9-21h34l12-11 13 11h88l10-9 10 9h22l8 9 13-40 15 52 9-21h34l12-11 13 11h149"/></svg><ul id="servicos"></ul></div>
+</div></section>
+
+<section class="onde" id="onde-fica" aria-labelledby="t-onde"><div class="largura">
+  <div class="onde-texto"><h2 id="t-onde">Estrada Cristiano Kraemer, 71</h2><p class="onde-horario">{{ic:relogio}}<span>{{horario}}</span></p><p>Na Vila Nova desde 2005. Começou com 100 m² e hoje tem 800 m², com estacionamento próprio e <span class="junto">ar-condicionado</span>.</p>
+    <p class="onde-acoes"><a class="botao branco" href="{{rota}}" target="_blank" rel="noopener">{{ic:pino}}Como chegar</a><a class="botao vazado" href="tel:{{telefone}}">{{ic:fone}}{{telefoneTexto}}</a></p></div>
+  <img src="/img/fachada.webp" srcset="/img/fachada-760.webp 760w, /img/fachada.webp 1300w" sizes="(max-width: 720px) 94vw, 520px" width="1300" height="882" loading="lazy" alt="Fachada da Vital Farma, com letreiro vermelho, na Estrada Cristiano Kraemer">
+  <div class="onde-mapa"><p>Se o mapa não aparecer, toque em “Como chegar”.</p><iframe src="{{mapa}}" title="Mapa do Google com a localização da Vital Farma" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+</div></section>
+
+</main>
+{{>rodape}}
+</body></html>

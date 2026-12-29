@@ -1,0 +1,18 @@
+{
+  "name": "vitalfarma",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch-path=src --watch-path=server.mjs server.mjs",
+    "demo": "node scripts/demo.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:tela": "node tests/tela/pdf04.mjs",
+    "senha": "node scripts/senha.mjs",
+    "copia": "node scripts/copia.mjs"
+  }
+}

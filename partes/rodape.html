@@ -1,0 +1,11 @@
+<footer class="rodape"><div class="faixas-cor" aria-hidden="true"><i class="c-remedios"></i><i class="c-vitaminas"></i><i class="c-higiene"></i><i class="c-cabelos"></i><i class="c-pele"></i><i class="c-bebe"></i><i class="c-curativos"></i><i class="c-conveniencia"></i></div>
+<div class="largura rodape-grade">
+  <div><img src="/img/logo-branco.png" width="546" height="489" alt="Vital Farma, boa como a vida" loading="lazy"><p>Farmácia de bairro na Vila Nova, em Porto Alegre, desde 2005.<br>{{endereco}}, CEP {{cep}}</p></div>
+  <nav aria-label="Comprar"><h2>Comprar</h2><ul><li><a href="/produtos">Todos os produtos</a></li><li><a href="/produtos?corredor=remedios">Remédios</a></li><li><a href="/produtos?corredor=pele">Pele e proteção solar</a></li><li><a href="/produtos?corredor=bebe">Mamãe e bebê</a></li><li><a href="/pedidos">Meus pedidos</a></li></ul></nav>
+  <nav aria-label="Atendimento"><h2>Atendimento</h2><ul><li><a href="tel:{{telefone}}">{{telefoneTexto}}</a></li><li><a href="https://wa.me/{{whatsapp}}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="{{rota}}" target="_blank" rel="noopener">Como chegar</a></li><li><a href="/#receita">Remédio com receita</a></li><li><a href="/#ambulatorio">Ambulatório</a></li><li><a href="{{instagram}}" target="_blank" rel="noopener">Instagram</a></li></ul></nav>
+</div>
+{{legal}}<div class="largura rodape-fim"><p>{{avisoProposta}}</p><p><a href="/privacidade">Privacidade</a> <a href="/painel">Entrada da equipe</a></p></div></footer>
+<dialog class="gaveta" id="gaveta" aria-labelledby="gaveta-t"><div class="gaveta-topo"><h2 id="gaveta-t">Sua sacola</h2><button type="button" class="redondo" data-fechar aria-label="Fechar sacola">{{ic:fechar}}</button></div><div class="gaveta-corpo" id="gaveta-corpo"></div><div class="gaveta-pe" id="gaveta-pe"></div></dialog>
+{{>consulta}}
+<div class="recado" id="recado" role="status" aria-live="polite"></div>
+<noscript><p class="recado">Para pedir pelo site, ligue o JavaScript do navegador. Ou peça pelo telefone {{telefoneTexto}}.</p></noscript>

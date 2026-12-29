@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<title>Entregas | Vital Farma</title>
+{{>cabeca}}
+<link rel="stylesheet" href="/css/loja.css"><link rel="stylesheet" href="/css/painel.css"><link rel="stylesheet" href="/css/entregas.css"><script type="module" src="/js/entregas.js"></script>
+</head><body class="p-corpo r-corpo">
+<header class="r-topo"><img src="/img/marca-nome.png" width="546" height="252" alt="Vital Farma"><button type="button" class="r-conta" id="conta" aria-haspopup="dialog" hidden></button></header>
+<p class="r-faixa" id="conexao" role="status" hidden>Sem internet. A lista pode estar desatualizada.</p>
+<main class="r-tela" id="tela"><h1 class="so-leitor">Entregas</h1><div id="listas" aria-busy="true"></div></main>
+<dialog class="gaveta p-detalhe" id="detalhe" aria-labelledby="d-titulo"></dialog>
+<div class="recado" id="recado" role="status"></div>
+</body></html>

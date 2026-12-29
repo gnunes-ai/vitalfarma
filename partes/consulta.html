@@ -1,0 +1,5 @@
+<dialog class="consulta" id="consulta" aria-labelledby="consulta-t"><div class="consulta-topo"><h2 id="consulta-t">Entrega no seu bairro</h2><button type="button" class="redondo" data-fechar aria-label="Fechar">{{ic:fechar}}</button></div>
+<form class="consulta-busca" id="consulta-form"><label for="consulta-bairro">Qual é o seu bairro?</label><input class="entrada" id="consulta-bairro" name="bairro" maxlength="60" autocomplete="address-level3" enterkeyhint="search"><button class="botao">Consultar</button></form>
+<p class="aviso" id="consulta-resposta" role="status"></p>
+<dl><div><dt>De onde sai</dt><dd>{{endereco}}</dd></div><div><dt>Previsão</dt><dd>O balcão informa quando aceita o pedido.</dd></div><div><dt>Retirada na loja</dt><dd>Sem taxa. {{horario}}</dd></div></dl>
+<p class="consulta-fim"><a href="tel:{{telefone}}">{{ic:fone}}Ligar para {{telefoneTexto}}</a><a href="https://wa.me/{{whatsapp}}" target="_blank" rel="noopener">{{ic:conversa}}Abrir o WhatsApp</a></p></dialog>

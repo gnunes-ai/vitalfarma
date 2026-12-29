@@ -1,0 +1,50 @@
+// Números do dono. Barras feitas em HTML: cada uma é focável e diz o valor, para teclado e leitor de tela.
+import { $, el } from './util.js';
+import { icone } from './comum.js';
+import { reais } from './modelos.js';
+import { chamar, estado, plural, segmentos } from './painel-central.js';
+import { contar, focar } from './painel-pedidos.js';
+import { verHistorico } from './painel-gestao.js';
+import { atalhoDeVendas } from './historico.js';
+import { carregar, contagem, disponibilizar } from './painel-produtos.js';
+
+let casa = null, periodo = 'hoje', dados = null, descontos = [], tabela = false, vez = 0;
+const redondo = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }), inteiro = (c) => redondo.format(c / 100);
+const ANTES = { hoje: 'Ontem até esta hora', 7: '7 dias antes', 30: '30 dias antes' };
+async function buscar() { const eu = ++vez, [d, x] = await Promise.all([chamar(`/resumo?periodo=${periodo}`), chamar('/descontos'), carregar()]); if (eu !== vez) return false; dados = d; descontos = x.descontos; return true; }
+export const tela = {
+  async montar(raiz) { casa = raiz; await buscar(); desenhar(); }, sair() { casa = null; },
+  async aoMudar() { if (!casa || casa.contains(document.activeElement?.closest('.grafico'))) return; if (await buscar()) desenhar(); }, async aoMudarLoja() { await this.aoMudar(); }
+};
+function variacao(hoje, antes, dito = String) {
+  if (!antes) return el('p', { class: 'varia' }, hoje ? 'Sem vendas no período anterior' : 'Nada ainda'); const v = Math.round((hoje / antes - 1) * 100); if (!v) return el('p', { class: 'varia' }, `${ANTES[periodo]}: igual`);
+  const antesDito = `${ANTES[periodo]}: ${dito(antes)}`; if (Math.abs(v) > 150) return el('p', { class: 'varia' }, antesDito);
+  return el('p', { class: `varia ${v > 0 ? 'sobe' : 'desce'}` }, el('b', {}, `${v > 0 ? '▲' : '▼'} ${Math.abs(v)}%`), ` ${antesDito}`);
+}
+function degrau(max) { const alvo = Math.max(max, 1000) / 3, base = 10 ** Math.floor(Math.log10(alvo)), k = [1, 2, 2.5, 5, 10].find((x) => x * base >= alvo); return k * base; }
+function grafico(serie) {
+  const max = Math.max(...serie.map((s) => s.valor)), passo = degrau(max), topo = passo * Math.max(1, Math.ceil(max / passo)), dica = el('div', { class: 'dica', hidden: true }), pico = max ? serie.findIndex((s) => s.valor === max) : -1;
+  const mostrar = (b, s) => { dica.replaceChildren(el('strong', {}, reais(s.valor)), el('span', {}, plural(s.pedidos, 'pedido', 'pedidos')), el('span', {}, s.longo)); dica.hidden = false; const cx = b.offsetLeft + b.offsetWidth / 2, largo = area.clientWidth, w = dica.offsetWidth / 2; dica.style.left = `${Math.min(largo - w, Math.max(w, cx))}px`; }, pular = serie.length > 14 ? Math.ceil(serie.length / 8) : 1;
+  const barras = serie.map((s, i) => { const b = el('button', { type: 'button', class: `barra${i === pico ? ' pico' : ''}`, tabIndex: i ? -1 : 0, 'aria-label': `${s.longo}: ${reais(s.valor)}, ${plural(s.pedidos, 'pedido', 'pedidos')}`, onfocus: () => mostrar(b, s), onblur: () => { dica.hidden = true; }, onclick: () => mostrar(b, s) }, el('i', {}), i === pico ? el('b', { 'aria-hidden': 'true' }, inteiro(s.valor)) : null, el('span', { 'aria-hidden': 'true', class: (serie.length - 1 - i) % pular ? 'some' : '' }, s.nome)); b.style.setProperty('--v', topo ? s.valor / topo : 0); b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') mostrar(b, s); }); b.addEventListener('pointerleave', () => { if (document.activeElement !== b) dica.hidden = true; }); return b; });
+  const area = el('div', { class: 'barras', role: 'group', 'aria-label': 'Vendas no período. Use as setas para andar pelas barras.', onkeydown: (e) => { const i = barras.indexOf(document.activeElement), d = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: barras.length - 1 }[e.key]; if (i < 0 || d === undefined || !barras[d]) return; e.preventDefault(); barras[i].tabIndex = -1; barras[d].tabIndex = 0; barras[d].focus(); } }, ...barras, dica);
+  const linhas = el('div', { class: 'linhas', 'aria-hidden': 'true' }); for (let v = topo; v >= 0; v -= passo) linhas.append(el('span', {}, el('b', {}, inteiro(v))));
+  return el('div', { class: 'grafico' }, linhas, area);
+}
+const partes = (titulo, itens) => { const total = itens.reduce((s, [, n]) => s + n, 0); return el('section', { class: 'p-bloco' }, el('h2', {}, titulo), total ? [el('div', { class: 'fatia', 'aria-hidden': 'true' }, itens.filter(([, n]) => n).map(([, n, c]) => { const i = el('i', { class: c }); i.style.flexGrow = n; return i; })), el('ul', { class: 'legenda' }, itens.map(([t, n, c, ic]) => el('li', {}, el('i', { class: c, 'aria-hidden': 'true' }), ic ? icone(ic) : null, t, el('b', {}, `${n} `, el('small', {}, `${Math.round(n / total * 100)}%`)))))] : el('p', { class: 'nota' }, 'Aparece quando houver pedidos concluídos.')); };
+function desenhar() {
+  if (!casa) return; const d = dados, n = contar(), focado = document.activeElement?.name === 's-Período', falta = contagem().falta, breve = descontos.filter((x) => x.situacao === 'valendo' && x.fim && x.fim - Date.now() < 3 * 86_400_000), max = d.produtos[0]?.valor || 1, ir = (v) => () => { location.hash = v; };
+  const bloco = (classe, t, ...f) => el('section', { class: `p-bloco ${classe}` }, el('h2', {}, t), ...f), placar = (t, v, ...f) => el('section', { class: 'p-bloco placar' }, el('h2', {}, t), el('p', { class: 'grande' }, v), ...f);
+  const vendas = atalhoDeVendas(d.pedidos, d.cancelados);
+  casa.replaceChildren(
+    el('div', { class: 'p-barra' }, segmentos('Período', [['hoje', 'Hoje'], ['7', '7 dias'], ['30', '30 dias']], periodo, async (v) => { periodo = v; if (await buscar()) desenhar(); }), el('p', { class: 'nota' }, 'O período muda as vendas. A fila ao vivo não muda.')),
+    el('div', { class: 'resumo-grade' },
+      el('section', { class: 'p-bloco agora' }, el('h2', {}, 'Agora no balcão'), ...[['Sua equipe resolve', [['Novos', n.aceitar, 'aceitar'], ['Separando', n.separar, 'separar']]], ['Depende de outra pessoa', [['Esperando o cliente', n.aprovar, 'aprovar'], ['A caminho ou para retirar', n.sairam, 'sairam']]], ['Dentro desses pedidos', [['Prazo vencido', n.atrasados, 'atrasados', n.atrasados ? 'ruim' : '']]]].map(([g, l]) => el('div', { class: 'agora-parte' }, el('h3', {}, g), el('div', {}, l.map(([t, v, f, c = '']) => el('button', { type: 'button', class: c, onclick: () => { focar(f); location.hash = 'pedidos'; } }, el('b', {}, String(v)), t)))))),
+      el('section', { class: 'p-bloco vendas' }, el('div', { class: 'vendas-topo' }, el('div', {}, el('h2', {}, 'Vendido'), el('p', { class: 'heroi' }, reais(d.vendido)), variacao(d.vendido, d.vendidoAntes, reais), el('p', { class: 'nota' }, 'Só pedidos concluídos, no horário de Porto Alegre. A comparação vai até esta mesma hora.')), el('button', { type: 'button', class: 'elo', 'aria-pressed': String(tabela), onclick: () => { tabela = !tabela; desenhar(); } }, tabela ? 'Ver em gráfico' : 'Ver em tabela')),
+        tabela ? el('div', { class: 'tabela', tabIndex: 0 }, el('table', {}, el('thead', {}, el('tr', {}, ['Quando', 'Pedidos', 'Vendido'].map((t) => el('th', { scope: 'col' }, t)))), el('tbody', {}, d.serie.map((s) => el('tr', {}, el('td', {}, s.longo), el('td', {}, String(s.pedidos)), el('td', {}, reais(s.valor))))))) : grafico(d.serie)),
+      el('div', { class: 'placares' }, placar('Pedidos concluídos', String(d.pedidos), variacao(d.pedidos, d.pedidosAntes), vendas ? el('button', { type: 'button', class: 'elo', onclick: () => { verHistorico(periodo === 'hoje' ? '1' : periodo, vendas.so); location.hash = 'historico'; } }, vendas.texto) : null), placar('Valor médio por pedido', d.ticket == null ? 'Sem dados' : reais(d.ticket)), placar('Tempo mediano até concluir', d.tempo == null ? 'Sem dados' : `${Math.max(1, Math.round(d.tempo))} min`, el('p', { class: 'varia' }, 'Metade dos pedidos levou menos que isso')), placar('Dado em descontos', reais(d.descontos), el('p', { class: 'varia' }, d.cancelados ? `${plural(d.cancelados, 'pedido cancelado', 'pedidos cancelados')}` : 'Nenhum cancelamento'))),
+      bloco('mais', 'Mais vendidos, por valor', d.produtos.length ? el('ol', {}, d.produtos.map((p) => { const i = el('i', { 'aria-hidden': 'true' }); i.style.setProperty('--v', p.valor / max); return el('li', {}, el('span', {}, p.nome), el('b', {}, reais(p.valor)), i, el('small', {}, plural(p.qtd, 'unidade', 'unidades'))); })) : el('p', { class: 'nota' }, 'Aparece quando houver pedidos concluídos.')),
+      el('div', { class: 'pilha' }, partes('Como recebem', [['Entrega', d.tipos.entrega ?? 0, 'f-entrega', 'moto'], ['Retirada na loja', d.tipos.retirada ?? 0, 'f-retirada', 'loja']]),
+      bloco('paga', 'Pagamento combinado', el('p', { class: 'nota' }, 'O que o cliente escolheu ao pedir. O sistema não confirma se o dinheiro entrou: confira no caixa e no banco.'), el('ul', { class: 'legenda' }, [['Pix', 'pix'], ['Cartão', 'cartao'], ['Dinheiro', 'dinheiro'], ['A combinar', 'combinar']].filter(([, k]) => k !== 'combinar' || d.pagamentos.combinar).map(([t, k]) => el('li', {}, t, el('b', {}, String(d.pagamentos[k] ?? 0))))))),
+      bloco('atencao', 'Precisa da sua atenção', falta.length || breve.length || !estado.aberto ? el('ul', {}, !estado.aberto ? el('li', {}, icone('pausa'), el('span', {}, 'O site está sem receber pedidos')) : null, breve.map((x) => el('li', {}, icone('desconto'), el('span', {}, `“${x.nome}” termina em breve`), el('button', { type: 'button', class: 'elo', onclick: ir('descontos') }, 'Ver'))), falta.slice(0, 5).map((p) => el('li', {}, icone('alerta'), el('span', {}, `${p.nome} em falta`), el('button', { type: 'button', class: 'elo', onclick: async () => { await disponibilizar(p, true); if (await buscar()) desenhar(); } }, 'Já chegou'))), falta.length > 5 ? el('li', {}, el('span', {}, `E mais ${falta.length - 5} em falta`), el('button', { type: 'button', class: 'elo', onclick: ir('produtos') }, 'Ver')) : null) : el('p', { class: 'nota' }, 'Tudo certo: nada em falta e nenhum desconto acabando.'))));
+  if (focado) $(`input[value="${periodo}"]`, casa)?.focus();
+}
